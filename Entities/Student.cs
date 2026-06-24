@@ -8,6 +8,9 @@ public class Student
     public decimal GPA { get; set; }
     public bool IsActive { get; set; } = true;
 
+    public bool IsDeleted { get; set; } = false; // ለ Soft Delete
+public uint Version { get; set; }           // ለ Concurrency Token (RowVersion)
+
     // ከኢንሮልመንት ጋር ያለው ግንኙነት (Navigation Property)
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
 }
