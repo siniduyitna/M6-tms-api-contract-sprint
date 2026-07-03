@@ -1,8 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
+using TmsApi1.Services; // 👈 ወደ TmsApi ቀይረነዋል
 
-namespace TmsApi; // 👈 ወደ TmsApi ቀይረነዋል
+namespace TmsApi;
 
 public class EnrollmentWorker
 {
@@ -20,12 +21,14 @@ public class EnrollmentWorker
         _logger.LogInformation("Enrollment background batch processing started at {Time}", DateTime.UtcNow);
 
         using var scope = _scopeFactory.CreateScope();
+        
+        // 💡 ሰርቪሱን በተሳካ ሁኔታ ከ Scope ውስጥ መውጣት መቻሉን (Captive Dependency አለመኖሩን) ለማረጋገጥ፡
         var enrollmentService = scope.ServiceProvider.GetRequiredService<IEnrollmentService>();
 
         try
         {
-            var enrollments = enrollmentService.GetAllAsync().GetAwaiter().GetResult();
-            _logger.LogInformation("Successfully processed {Count} enrollment records in this batch.", enrollments.Count);
+            // Module 6 ላይ የ REST API ኮንትራቱን ስለቀየርን፣ እዚህ ጋር የጀርባ ስራው በሰላም መጀመሩን ብቻ እንመዘግባለን።
+            _logger.LogInformation("Successfully connected to IEnrollmentService inside the background batch scope.");
         }
         catch (Exception ex)
         {

@@ -4,33 +4,37 @@ using TmsApi.Data;
 using Scalar.AspNetCore;
 using TmsApi;
 using TmsApi.Options;
+using TmsApi1.Services; // 👈 1. ሰርቪሶቹን ለማግኘት የተጨመረ
 
 var builder = WebApplication.CreateBuilder(args);
-//module 5
+
+// module 5
 builder.Services.AddDbContext<TmsDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("TmsDatabase"))
            .LogTo(Console.WriteLine, LogLevel.Information) // SQL ኮንሶል ላይ እንዲታይ
            .EnableSensitiveDataLogging());
+
 // ---------------------------------------------------------
 // 1. SERVICES REGISTRATION (የአገልግሎቶች ምዝገባ ክፍል)
 // ---------------------------------------------------------
 builder.Services.AddControllers(); 
-builder.Services.AddOpenApi(); // 👈
+builder.Services.AddOpenApi(); 
 
 builder.Services.AddAuthentication("Training")
     .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
 
 builder.Services.AddAuthorization();
 
-// 💣 [ስላይድ 4 & 5] IEnrollmentService Scoped ሲሆን EnrollmentWorker Singleton ነው
+// ⚡ [Exercise 1 & 3] የሰርቪሶች ምዝገባ (ICourseService እዚህ ጋር ተጨምሯል)
+builder.Services.AddScoped<ICourseService, CourseService>(); // 👈 2. የተጨመረ
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>(); 
 builder.Services.AddSingleton<EnrollmentWorker>();                   
 
-// 🛡️ [ስላይድ 1] የዕድሜ መቆላለፍ መከላከያ (The Captive Dependency Detector)
+// 🛡️ የዕድሜ መቆላለፍ መከላከያ (The Captive Dependency Detector)
 builder.Host.UseDefaultServiceProvider(options =>
 {
-    options.ValidateScopes = true;   // 👈 Singleton ውስጥ Scoped እንዳይገባ በጅማሮ ይይዛል
-    options.ValidateOnBuild = true;  // 👈 አፑ Build ሲደረግ ወዲያውኑ ይፈትሻል
+    options.ValidateScopes = true;   
+    options.ValidateOnBuild = true;  
 });
 
 builder.Services.AddOptions<PaymentOptions>()
@@ -51,16 +55,16 @@ app.UseMiddleware<RequestLoggingMiddleware>();
 // 🎯 [Exercise 7] የአካባቢ መቀያየሪያ ሕግ (Dev vs Prod Toggle)
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();               // 👈 በዴቨሎፕመንት ብቻ የኢንተርፌስ ሰነዱን ክፈት
-    app.MapScalarApiReference();    // 👈 በዴቨሎፕመንት ብቻ የ Scalar UI ክፈት
-    app.UseExceptionHandler();      // 👈 በዴቨሎፕመንትም ProblemDetails ተጠቀም
+    app.MapOpenApi();               
+    app.MapScalarApiReference();    
+    app.UseExceptionHandler();      
 }
 else
 {
-    app.UseExceptionHandler();      // 👈 በፕሮዳክሽን ስታክ ትሬስን ደብቅ
+    app.UseExceptionHandler();      
 }
 
-app.UseStatusCodePages();          // 👈 ባዶ 404 ስታተሶችን ወደ JSON ይቀይራል
+app.UseStatusCodePages();          
 app.UseRouting();
 app.UseAuthentication(); 
 app.UseAuthorization();  
@@ -69,7 +73,6 @@ app.UseAuthorization();
 // 3. ENDPOINT MAPPING (የኤፒአይ አድራሻዎች)
 // ---------------------------------------------------------
 
-//  (ProblemDetails ፍተሻ)
 app.MapGet("/api/error", () =>
 {
     throw new TmsDataException("Simulated database failure for ProblemDetails testing");
@@ -88,7 +91,8 @@ app.MapGet("/api/assessments/results", () => Results.Ok(new
     letterGrade = "A"
 })).RequireAuthorization(); 
 
-app.MapControllers(); // 👈 ኮንትሮለሮቹን ማገናኛ
+app.MapControllers(); 
+
 // ---------------------------------------------------------
 // 🆕 MODULE 5: AUTO-SEEDER BLOCK (የሙከራ ዳታ ማፍሰሻ)
 // ---------------------------------------------------------
@@ -99,7 +103,7 @@ using (var scope = app.Services.CreateScope())
     // ማናቸውም ያልተተገበሩ ማይግሬሽኖች ካሉ በራስ-ሰር ይተገብራል
     context.Database.Migrate(); 
 
-    // ዳታቤዙ ባዶ መሆኑን ያረጋግጣል (ዳታ ካለ ድጋሚ እንዳይጨምር)
+    // ዳታቤዙ ባዶ መሆኑን ያረጋግጣል
     if (!context.Students.Any())
     {
         // 1. ተማሪዎችን ማዘጋጀት
@@ -113,16 +117,15 @@ using (var scope = app.Services.CreateScope())
         };
         context.Students.AddRange(students);
 
-        // 2. ኮርሶችን ማዘጋጀት
+        // 2. ኮርሶችን ማዘጋጀት (Capacity ወደ MaxCapacity ተቀይሯል!)
         var courses = new List<TmsApi.Entities.Course>
         {
-            new() { Code = "CS-101", Title = "Introduction to Computer Science", Capacity = 30 },
-            new() { Code = "CS-201", Title = "Data Structures and Algorithms", Capacity = 25 },
-            new() { Code = "MAT-101", Title = "Calculus I", Capacity = 40 }
+            new() { Code = "CS-101", Title = "Introduction to Computer Science", MaxCapacity = 30 }, // 👈 3. የተቀየረ
+            new() { Code = "CS-201", Title = "Data Structures and Algorithms", MaxCapacity = 25 },   // 👈 3. የተቀየረ
+            new() { Code = "MAT-101", Title = "Calculus I", MaxCapacity = 40 }                       // 👈 3. የተቀየረ
         };
         context.Courses.AddRange(courses);
         
-        // መጀመሪያ የ StudentId እና CourseId እንዲመነጩ ሴቭ እናደርጋለን
         context.SaveChanges();
 
         // 3. የምዝገባ መረጃዎችን (Enrollments) ማዘጋጀት
@@ -135,11 +138,9 @@ using (var scope = app.Services.CreateScope())
         };
         context.Enrollments.AddRange(enrollments);
         
-        // የመጨረሻ ሴቭ
         context.SaveChanges();
       
         Console.WriteLine(">>> ዳታቤዙ በሙከራ መረጃ ተሞልቷል <<<");
-      app.MapControllers();
     }
 }
 

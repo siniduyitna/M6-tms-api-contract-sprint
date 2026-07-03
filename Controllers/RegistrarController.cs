@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TmsApi.Data;     
 using TmsApi.Entities; 
 
-namespace TMSAPI1.Controllers
+namespace TmsApi1.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -16,7 +16,7 @@ namespace TMSAPI1.Controllers
             _context = context;
         }
 
-        // 📄 1. የተማሪዎች ዝርዝር በገጽ ክፍፍል (Pagination - Session 2)
+        // (Pagination - Session 2)
         [HttpGet("students-page")]
         public async Task<IActionResult> GetStudentsPage([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
         {
@@ -34,7 +34,7 @@ namespace TMSAPI1.Controllers
             return Ok(students);
         }
 
-        // 📊 2. ከፍተኛ 5 ኮርሶች በምዝገባ ብዛት (Top 5 Courses - Session 2)
+        // 2. ከፍተኛ 5 ኮርሶች በምዝገባ ብዛት (Top 5 Courses - Session 2)
         [HttpGet("top-courses")]
         public async Task<IActionResult> GetTopCourses()
         {
@@ -52,10 +52,10 @@ namespace TMSAPI1.Controllers
         }
 
         // ==========================================
-        // 🔥 ከዚህ በታች ያሉት የ SESSION 3 አዳዲስ ሥራዎች ናቸው!
+        // SESSION 3 
         // ==========================================
 
-        // ❌ Exercise 7 - Part A: ሆን ተብሎ የተሰራ የ N+1 ችግር (ለመታዘብ)
+        //  Exercise 7 - Part A: ሆን ተብሎ የተሰራ የ N+1 ችግር (ለመታዘብ)
         [HttpGet("n-plus-one-trap")]
         public async Task<IActionResult> GetStudentsTrap(CancellationToken ct)
         {
@@ -63,7 +63,7 @@ namespace TMSAPI1.Controllers
             
             foreach (var s in students)
             {
-                // ⚠️ በእያንዳንዱ ሉፕ ውስጥ ዳታቤዝ በተደጋጋሚ ስለሚጠራ 1 + N SQL ያመነጫል!
+                // በእያንዳንዱ ሉፕ ውስጥ ዳታቤዝ በተደጋጋሚ ስለሚጠራ 1 + N SQL ያመነጫል!
                 var count = await _context.Enrollments
                     .AsNoTracking()
                     .CountAsync(e => e.StudentId == s.Id, ct);
@@ -73,12 +73,12 @@ namespace TMSAPI1.Controllers
             return Ok(new { message = "N+1 queries executed in console log!" });
         }
 
-        // ✅ Exercise 7 - Part B: የ N+1 መፍትሔ (Shaped Query - በአንድ ዙር ብቻ)
+        //  Exercise 7 - Part B: የ N+1 መፍትሔ (Shaped Query - በአንድ ዙር ብቻ)
         [HttpGet("n-plus-one-fixed")]
         public async Task<IActionResult> GetStudentsFixed(CancellationToken ct)
         {
             var report = await _context.Students
-                .AsNoTracking()
+                .AsNoTracking() 
                 .Select(s => new
                 {
                     s.Name,
@@ -100,7 +100,7 @@ namespace TMSAPI1.Controllers
             return Ok(new { Message = $"{rowsAffected} enrollments archived in bulk!" });
         }
 
-        // 🗑️ Exercise 9: Soft Deleteን ጥሶ ሁሉንም ማውጫ (Admin Restore Scenario)
+        //  Exercise 9: Soft Deleteን ጥሶ ሁሉንም ማውጫ (Admin Restore Scenario)
         [HttpGet("admin-all-students")]
         public async Task<IActionResult> GetAllStudentsIncludingDeleted()
         {

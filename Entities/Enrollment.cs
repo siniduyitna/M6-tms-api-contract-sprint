@@ -10,7 +10,7 @@ public class Enrollment
     public decimal? Grade { get; set; } // Nullable (ገና ፈተና ካልተፈተነ)
     public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
     //exercise 6 from mudele 5
-public bool IsArchived { get; set; } = false;//for bulk Archive
+    public bool IsArchived { get; set; } = false;//for bulk Archive
 
     // public bool IsArchived { get; set; } = false;
     // ወደ ዋናው ክላስ መመለሻዎች (Navigation Properties)

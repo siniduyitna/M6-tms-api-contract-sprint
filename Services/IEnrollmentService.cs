@@ -1,0 +1,11 @@
+using System.Threading;
+using System.Threading.Tasks;
+using TmsApi1.Dtos;
+
+namespace TmsApi1.Services;
+
+public interface IEnrollmentService
+{
+    Task<EnrollmentResponseDto?> GetByIdAsync(int courseId, int id, CancellationToken ct);
+    Task<EnrollmentResponseDto> CreateAsync(int courseId, EnrollStudentRequest request, CancellationToken ct);
+}
