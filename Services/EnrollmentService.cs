@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using TmsApi.Data;
 using TmsApi1.Dtos;
@@ -11,7 +13,7 @@ namespace TmsApi1.Services;
 
 public class EnrollmentService(TmsDbContext context, ILogger<EnrollmentService> logger) : IEnrollmentService
 {
-    // 🔍 በሕጋዊ መንገድ የተመዘገበን ተማሪ መረጃ ከነጠላ ኮርስ በታች መፈለጊያ
+    // በሕጋዊ መንገድ የተመዘገበን ተማሪ መረጃ ከነጠላ ኮርስ በታች መፈለጊያ
     public Task<EnrollmentResponseDto?> GetByIdAsync(int courseId, int id, CancellationToken ct) =>
         context.Enrollments
             .AsNoTracking()
@@ -19,7 +21,17 @@ public class EnrollmentService(TmsDbContext context, ILogger<EnrollmentService> 
             .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
             .FirstOrDefaultAsync(ct);
 
-    // 💾 አዲስ ምዝገባን በዳታቤዝ ውስጥ አስቀምጦ መልሶ በ DTO መልክ ማንበቢያ
+    // 👇 የዚህ ሴሽን አዲስ ማሻሻያ፡ የአንድን ኮርስ ተማሪዎች በሙሉ በሊስት መልክ ማውጫ
+    public async Task<IReadOnlyList<EnrollmentResponseDto>> GetByCourseAsync(int courseId, CancellationToken ct)
+    {
+        return await context.Enrollments
+            .AsNoTracking()
+            .Where(e => e.CourseId == courseId)
+            .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
+            .ToListAsync(ct);
+    }
+
+    // አዲስ ምዝገባን በዳታቤዝ ውስጥ አስቀምጦ መልሶ በ DTO መልክ ማንበቢያ
     public async Task<EnrollmentResponseDto> CreateAsync(int courseId, EnrollStudentRequest request, CancellationToken ct)
     {
         var enrollment = new Enrollment

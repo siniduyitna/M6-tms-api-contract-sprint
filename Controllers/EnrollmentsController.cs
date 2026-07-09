@@ -1,17 +1,41 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TmsApi1.Dtos;
-using TmsApi1.Services; // 👈 ሰርቪሱን ለማግኘት ወሳኝ ነው!
+using TmsApi1.Services;
 
 namespace TmsApi1.Controllers;
 
 [ApiController]
 [Route("api/courses/{courseId:int}/enrollments")]
-public class EnrollmentsController(ICourseService courseService, IEnrollmentService enrollmentService) : ControllerBase
+[Tags("Enrollments")]
+[Produces("application/json")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+public class EnrollmentsController(
+    ICourseService courseService, 
+    IEnrollmentService enrollmentService) : ControllerBase
 {
+    [HttpGet(Name = "ListCourseEnrollments")]
+    [ProducesResponseType(typeof(IReadOnlyList<EnrollmentResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [EndpointSummary("List enrolments for a course")]
+    [EndpointDescription("Returns all student enrollments for a specific course. Returns 404 if the course does not exist.")]
+    public async Task<IActionResult> GetEnrollments(int courseId, CancellationToken ct)
+    {
+        var course = await courseService.GetByIdAsync(courseId, ct);
+        if (course is null) return NotFound();
+
+        var enrollments = await enrollmentService.GetByCourseAsync(courseId, ct);
+        return Ok(enrollments);
+    }
+
     [HttpGet("{id:int}", Name = nameof(GetEnrollment))]
+    [ProducesResponseType(typeof(EnrollmentResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [EndpointSummary("Get one enrolment for a course")]
+    [EndpointDescription("Returns the details of a single student enrollment by its ID.")]
     public async Task<IActionResult> GetEnrollment(int courseId, int id, CancellationToken ct)
     {
         var enrollment = await enrollmentService.GetByIdAsync(courseId, id, ct);
@@ -19,6 +43,12 @@ public class EnrollmentsController(ICourseService courseService, IEnrollmentServ
     }
 
     [HttpPost]
+    [ProducesResponseType(typeof(EnrollmentResponseDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [EndpointSummary("Enrol a student in a course")]
+    [EndpointDescription("Enrolls a student in the specified course. Returns 404 if the course doesn't exist, and 409 if the course has reached its MaxCapacity.")]
     public async Task<IActionResult> EnrollStudent(int courseId, EnrollStudentRequest request, CancellationToken ct)
     {
         var course = await courseService.GetByIdAsync(courseId, ct);
