@@ -8,7 +8,7 @@ public record CreateCourseRequest
     public required string Code { get; init; }
 
     [Required, MaxLength(200)]
-    public required string Title { get; init; }
+    public required string Title { get; init; } 
 
     [Range(1, 200)]
     public int MaxCapacity { get; init; }
