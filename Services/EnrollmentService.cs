@@ -21,7 +21,7 @@ public class EnrollmentService(TmsDbContext context, ILogger<EnrollmentService> 
             .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
             .FirstOrDefaultAsync(ct);
 
-    // 👇 የዚህ ሴሽን አዲስ ማሻሻያ፡ የአንድን ኮርስ ተማሪዎች በሙሉ በሊስት መልክ ማውጫ
+    // የዚህ ሴሽን አዲስ ማሻሻያ፡ የአንድን ኮርስ ተማሪዎች በሙሉ በሊስት መልክ ማውጫ
     public async Task<IReadOnlyList<EnrollmentResponseDto>> GetByCourseAsync(int courseId, CancellationToken ct)
     {
         return await context.Enrollments

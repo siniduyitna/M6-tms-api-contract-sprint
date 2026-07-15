@@ -18,6 +18,7 @@ public class CoursesController(
     ICourseService courseService,
     LinkGenerator linkGenerator) : ControllerBase
 {
+    //module 6 session 2 and 3
     [HttpGet]
     [ProducesResponseType(typeof(PagedResponse<CourseResponseDto>), StatusCodes.Status200OK)]
     [EndpointSummary("List courses with pagination")]

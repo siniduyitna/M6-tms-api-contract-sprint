@@ -8,11 +8,11 @@ using TmsApi.Data;
 using TmsApi1.Dtos; 
 using TmsApi.Entities;
 
-namespace TmsApi1.Services; // 👈 ወደ TmsApi ተስተካክሏል
+namespace TmsApi1.Services; // ወደ TmsApi ተስተካክሏል
 
 public class CourseService(TmsDbContext context, ILogger<CourseService> logger) : ICourseService
 {
-    // 🔍 የኮርሱን መረጃ ከነተማሪዎቹ ብዛት (EnrollmentCount) ብቻ ነጥሎ ማውጫ
+    // የኮርሱን መረጃ ከነተማሪዎቹ ብዛት (EnrollmentCount) ብቻ ነጥሎ ማውጫ
     public Task<CourseResponseDto?> GetByIdAsync(int id, CancellationToken ct) =>
         context.Courses
             .AsNoTracking()
@@ -21,7 +21,7 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
                 c.Id, c.Code, c.Title, c.MaxCapacity, c.Enrollments.Count))
             .FirstOrDefaultAsync(ct);
 
-    // 💾 አዲስ ኮርስ መመዝገቢያ
+    // አዲስ ኮርስ መመዝገቢያ
     public async Task<CourseResponseDto> CreateAsync(CreateCourseRequest request, CancellationToken ct)
     {
         var course = new Course
@@ -39,11 +39,11 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
         return (await GetByIdAsync(course.Id, ct))!;
     }
 
-    // 🚦 የኮርሱ ኮድ አስቀድሞ መኖሩን ማረጋገጫ (SELECT EXISTS)
+    //  የኮርሱ ኮድ አስቀድሞ መኖሩን ማረጋገጫ (SELECT EXISTS)
     public Task<bool> CodeExistsAsync(string code, CancellationToken ct) =>
         context.Courses.AsNoTracking().AnyAsync(c => c.Code == code, ct);
 
-    // 🆕 [Session 2] የኮርሶችን ዝርዝር በፓጂኔሽን፣ ማጣሪያ እና አሰላለፍ ማውጫ
+    //  [Session 2] የኮርሶችን ዝርዝር በፓጂኔሽን፣ ማጣሪያ እና አሰላለፍ ማውጫ
     public async Task<PagedResponse<CourseResponseDto>> GetCoursesAsync(PagedRequest request, CancellationToken ct)
     {
         // TODO 1: Start with a no-tracking IQueryable<Course>
@@ -57,10 +57,11 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
                                   || EF.Functions.ILike(c.Code, searchTerm));
         }
 
-        // TODO 3: Count BEFORE paging (Produces 1st SQL statement: SELECT COUNT(*))
+        // TODO 3: Count BEFORE paging (Produces 1st SQL statement: SELECT COUNT(*)) ቁጥሩን ከማካፈሉ በፊት አስቀድመህ ቁጠር skip/take
         var totalCount = await query.CountAsync(ct);
-
-        // TODO 4: Apply OrderBy (Whitelist allowed columns and reject unknown values safely)
+        
+        // ተጠቃሚው ክፉ የ SQL ወይም የሊንክ ኮድ OrderBy ላይ እንዳይልክ የተፈቀዱትን ብቻ እንቀበላለን።
+        // TODO 4: Apply OrderBy ( sorting Whitelist allowed columns and reject unknown values safely)
         query = request.OrderBy switch
         {
             "Code" => request.Descending ? query.OrderByDescending(c => c.Code) : query.OrderBy(c => c.Code),
@@ -68,19 +69,20 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
             _ => request.Descending ? query.OrderByDescending(c => c.Title) : query.OrderBy(c => c.Title)
         };
 
-        // TODO 5 & 6: Skip/Take then Select projection, and materialise (Produces 2nd SQL statement)
+        // TODO 5 & 6: Skip/Take then Select projection, and materialise (Produces 2nd SQL statement) ማካፈል እና መቅረጽ paging and projection
         var items = await query
-            .Skip((request.Page - 1) * request.PageSize)
-            .Take(request.PageSize)
+            .Skip((request.Page - 1) * request.PageSize)//የተላለፉትን ገጾች ዝለል
+            .Take(request.PageSize)//የአሁኑን ገጽ መጠን ብቻ ውሰድ
             .Select(c => new CourseResponseDto(
                 c.Id, 
                 c.Code, 
                 c.Title, 
                 c.MaxCapacity, 
-                c.Enrollments.Count))
-            .ToListAsync(ct);
+                c.Enrollments.Count//በሜሞሪ ሳይሆን በ SQL ደረጃ Count ይደረጋል!
+                ))
+            .ToListAsync(ct);//ዳታቤዙ ላይ እውነተኛው ጥያቄ ይካሄዳል
 
-        return new PagedResponse<CourseResponseDto>
+        return new PagedResponse<CourseResponseDto>// ውጤቱን መልስ 
         {
             Items = items,
             TotalCount = totalCount,

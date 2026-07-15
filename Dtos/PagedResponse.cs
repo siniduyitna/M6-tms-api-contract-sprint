@@ -10,7 +10,7 @@ public record PagedResponse<T>
     public required int Page { get; init; }
     public required int PageSize { get; init; }
 
-    // 💡 በራስ-ሰር የሚሰሉ የፓጂኔሽን ፎርሙላዎች
+    // በራስ-ሰር የሚሰሉ የፓጂኔሽን ፎርሙላዎች
     public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
     public bool HasPrevious => Page > 1;
     public bool HasNext => Page < TotalPages;

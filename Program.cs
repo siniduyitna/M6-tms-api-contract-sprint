@@ -93,7 +93,7 @@ app.MapGet("/api/assessments/results", () => Results.Ok(new
 app.MapControllers(); 
 
 // ---------------------------------------------------------
-// 🆕 MODULE 6: NEW DETERMINISTIC DATA SEEDER RUNNER
+// MODULE 6: NEW DETERMINISTIC DATA SEEDER RUNNER
 // ---------------------------------------------------------
 if (app.Environment.IsDevelopment())
 {

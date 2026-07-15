@@ -10,6 +10,6 @@ public interface ICourseService
     Task<CourseResponseDto> CreateAsync(CreateCourseRequest request, CancellationToken ct);
     Task<bool> CodeExistsAsync(string code, CancellationToken ct);
     
-    // 🆕 ለ Session 2 አዲስ የተጨመረ የፓጂኔሽን ውል (Contract)
+    //  ለ Session 2 አዲስ የተጨመረ የፓጂኔሽን ውል (Contract)
     Task<PagedResponse<CourseResponseDto>> GetCoursesAsync(PagedRequest request, CancellationToken ct);
-}
+} 

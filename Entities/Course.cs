@@ -8,9 +8,9 @@ public class Course
     
     public required string Title { get; set; }
     
-    // 🔥 ከ Capacity ወደ MaxCapacity ተቀይሯል!
+    //  ከ Capacity ወደ MaxCapacity ተቀይሯል!
     public int MaxCapacity { get; set; }
 
-    // 🚀 በዘመናዊው C# [] አጻጻፍ ተተክቷል
+    // በዘመናዊው C# [] አጻጻፍ ተተክቷል
     public ICollection<Enrollment> Enrollments { get; set; } = [];
 }

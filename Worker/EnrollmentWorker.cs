@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
-using TmsApi1.Services; // 👈 ወደ TmsApi ቀይረነዋል
+using TmsApi1.Services; // ወደ TmsApi ቀይረነዋል
 
 namespace TmsApi;
 
